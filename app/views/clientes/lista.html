@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes | Cadastro de Clientes{% endblock %}
+{% block conteudo %}
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Clientes</h1>
+    <p class="subtitulo">{{ total_geral }} cliente{{ 's' if total_geral != 1 }} cadastrado{{ 's' if total_geral != 1 }}</p>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('clientes.listar') }}" class="busca" role="search">
+  <label for="q" class="sr-only">Pesquisar clientes</label>
+  <input type="search" id="q" name="q" value="{{ termo }}"
+         placeholder="Pesquisar por nome, CPF, e-mail, telefone ou cidade">
+  <button type="submit" class="botao">Pesquisar</button>
+  {% if termo %}<a href="{{ url_for('clientes.listar') }}" class="botao botao-texto">Limpar</a>{% endif %}
+</form>
+
+{% if resultado.items %}
+  {% if termo %}<p class="info-busca">{{ resultado.total }} resultado{{ 's' if resultado.total != 1 }} para "{{ termo }}"</p>{% endif %}
+  <div class="tabela-wrapper">
+    <table class="tabela">
+      <thead>
+        <tr><th>Nome</th><th class="col-cpf">CPF</th><th class="col-opcional">E-mail</th><th>Telefone</th><th class="col-opcional">Cidade</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in resultado.items %}
+        <tr>
+          <td><a href="{{ url_for('clientes.detalhar', id=c.id) }}" class="link-nome">{{ c.nome }}</a></td>
+          <td class="mono col-cpf">{{ c.cpf_formatado }}</td>
+          <td class="col-opcional">{{ c.email }}</td>
+          <td class="mono">{{ c.telefone_formatado }}</td>
+          <td class="col-opcional">{{ c.cidade or '' }}{% if c.uf %}/{{ c.uf }}{% endif %}</td>
+          <td class="acoes"><a href="{{ url_for('clientes.editar', id=c.id) }}" class="botao botao-pequeno">Editar</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if resultado.pages > 1 %}
+  <nav class="paginacao" aria-label="Paginação">
+    {% if resultado.has_prev %}<a class="botao botao-pequeno" href="{{ url_for('clientes.listar', q=termo, pagina=resultado.prev_num) }}">&larr; Anterior</a>{% endif %}
+    <span>Página {{ resultado.page }} de {{ resultado.pages }}</span>
+    {% if resultado.has_next %}<a class="botao botao-pequeno" href="{{ url_for('clientes.listar', q=termo, pagina=resultado.next_num) }}">Próxima &rarr;</a>{% endif %}
+  </nav>
+  {% endif %}
+{% else %}
+  <div class="vazio">
+    {% if termo %}
+      <p>Nenhum cliente encontrado para "<strong>{{ termo }}</strong>".</p>
+      <a href="{{ url_for('clientes.listar') }}" class="botao">Ver todos</a>
+    {% else %}
+      <p>Nenhum cliente cadastrado ainda.</p>
+      <a href="{{ url_for('clientes.novo') }}" class="botao botao-primario">Cadastrar o primeiro cliente</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: cadastro-clientes
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: APP_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cadastro-clientes-db
+          property: connectionString
+
+databases:
+  - name: cadastro-clientes-db
+    plan: free
+    databaseName: cadastro_clientes

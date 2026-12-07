@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}{{ cliente.nome }} | Cadastro de Clientes{% endblock %}
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em">
+  <a href="{{ url_for('clientes.listar') }}">Clientes</a> / {{ cliente.nome }}
+</nav>
+
+<div class="cabecalho-pagina">
+  <h1>{{ cliente.nome }}</h1>
+  <div class="botoes">
+    <a href="{{ url_for('clientes.editar', id=cliente.id) }}" class="botao">Editar</a>
+    <button type="button" class="botao botao-perigo" data-abrir="dialogo-excluir">Excluir</button>
+  </div>
+</div>
+
+<div class="cartao">
+  <h2>Dados pessoais</h2>
+  <dl class="dados">
+    <div><dt>CPF</dt><dd class="mono">{{ cliente.cpf_formatado }}</dd></div>
+    <div><dt>Data de nascimento</dt><dd>{{ cliente.data_nascimento.strftime('%d/%m/%Y') if cliente.data_nascimento else 'Não informada' }}</dd></div>
+    <div><dt>E-mail</dt><dd><a href="mailto:{{ cliente.email }}">{{ cliente.email }}</a></dd></div>
+    <div><dt>Telefone</dt><dd class="mono">{{ cliente.telefone_formatado }}</dd></div>
+  </dl>
+</div>
+
+<div class="cartao">
+  <h2>Endereço</h2>
+  {% if cliente.endereco_completo or cliente.cep %}
+  <dl class="dados">
+    <div class="col-2"><dt>Endereço</dt><dd>{{ cliente.endereco_completo or 'Não informado' }}</dd></div>
+    <div><dt>CEP</dt><dd class="mono">{{ cliente.cep_formatado or 'Não informado' }}</dd></div>
+  </dl>
+  {% else %}<p class="texto-suave">Endereço não informado.</p>{% endif %}
+</div>
+
+{% if cliente.observacoes %}
+<div class="cartao">
+  <h2>Observações</h2>
+  <p class="observacoes">{{ cliente.observacoes }}</p>
+</div>
+{% endif %}
+
+<p class="texto-suave meta">Cadastrado em {{ cliente.criado_em|data_hora }} · Última alteração em {{ cliente.atualizado_em|data_hora }}</p>
+
+<dialog id="dialogo-excluir" class="dialogo" aria-labelledby="titulo-excluir">
+  <h2 id="titulo-excluir">Excluir cliente?</h2>
+  <p>Você está prestes a excluir <strong>{{ cliente.nome }}</strong>. Essa ação não pode ser desfeita.</p>
+  <form method="post" action="{{ url_for('clientes.excluir', id=cliente.id) }}" class="acoes-form">
+    <button type="button" class="botao botao-texto" data-fechar>Cancelar</button>
+    <button type="submit" class="botao botao-perigo">Sim, excluir</button>
+  </form>
+</dialog>
+{% endblock %}

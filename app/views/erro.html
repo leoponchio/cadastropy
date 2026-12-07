@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Erro {{ codigo }} | Cadastro de Clientes{% endblock %}
+{% block conteudo %}
+<div class="vazio">
+  <p class="codigo-erro">{{ codigo }}</p>
+  <p>{{ mensagem }}</p>
+  <a href="{{ url_for('clientes.listar') }}" class="botao botao-primario">Voltar para a lista de clientes</a>
+</div>
+{% endblock %}

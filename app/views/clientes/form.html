@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% set editando = modo == 'editar' %}
+{% block titulo %}{{ 'Editar cliente' if editando else 'Novo cliente' }} | Cadastro de Clientes{% endblock %}
+
+{% macro campo(nome, rotulo, tipo='text', obrigatorio=false, classe='', attrs='') %}
+  <div class="campo {{ classe }} {{ 'campo-erro' if erros.get(nome) }}">
+    <label for="{{ nome }}">{{ rotulo }}{% if obrigatorio %} <span class="obrigatorio" title="Obrigatório">*</span>{% endif %}</label>
+    <input type="{{ tipo }}" id="{{ nome }}" name="{{ nome }}" value="{{ dados.get(nome, '') }}"
+           {% if obrigatorio %}required{% endif %} {{ attrs|safe }}
+           {% if erros.get(nome) %}aria-invalid="true" aria-describedby="erro-{{ nome }}"{% endif %}>
+    {% if erros.get(nome) %}<p class="msg-erro" id="erro-{{ nome }}">{{ erros[nome] }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{% block conteudo %}
+<nav class="trilha" aria-label="Você está em">
+  <a href="{{ url_for('clientes.listar') }}">Clientes</a> /
+  {% if editando %}<a href="{{ url_for('clientes.detalhar', id=cliente.id) }}">{{ cliente.nome }}</a> / Editar{% else %}Novo cliente{% endif %}
+</nav>
+
+<h1>{{ 'Editar cliente' if editando else 'Novo cliente' }}</h1>
+<p class="subtitulo">Campos com <span class="obrigatorio">*</span> são obrigatórios.</p>
+
+<form method="post" class="formulario" novalidate>
+  <fieldset>
+    <legend>Dados pessoais</legend>
+    <div class="grade">
+      {{ campo('nome', 'Nome completo', obrigatorio=true, classe='col-2', attrs='maxlength="120" autocomplete="name"') }}
+      {{ campo('cpf', 'CPF', obrigatorio=true, attrs='data-mascara="cpf" inputmode="numeric" placeholder="000.000.000-00"') }}
+      {{ campo('data_nascimento', 'Data de nascimento', tipo='date') }}
+      {{ campo('email', 'E-mail', tipo='email', obrigatorio=true, attrs='maxlength="120" autocomplete="email" placeholder="nome@dominio.com"') }}
+      {{ campo('telefone', 'Telefone', tipo='tel', obrigatorio=true, attrs='data-mascara="telefone" inputmode="numeric" placeholder="(64) 99999-0000"') }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Endereço</legend>
+    <div class="grade">
+      <div class="campo {{ 'campo-erro' if erros.get('cep') }}">
+        <label for="cep">CEP</label>
+        <input type="text" id="cep" name="cep" value="{{ dados.get('cep', '') }}" data-mascara="cep"
+               inputmode="numeric" placeholder="00000-000" {% if erros.get('cep') %}aria-invalid="true"{% endif %}>
+        <p class="dica" id="cep-status">Digite o CEP para preencher o endereço automaticamente.</p>
+        {% if erros.get('cep') %}<p class="msg-erro">{{ erros['cep'] }}</p>{% endif %}
+      </div>
+      {{ campo('logradouro', 'Rua / Avenida', classe='col-2', attrs='maxlength="150"') }}
+      {{ campo('numero', 'Número', attrs='maxlength="10"') }}
+      {{ campo('bairro', 'Bairro', attrs='maxlength="80"') }}
+      {{ campo('cidade', 'Cidade', attrs='maxlength="80"') }}
+      <div class="campo {{ 'campo-erro' if erros.get('uf') }}">
+        <label for="uf">UF</label>
+        <select id="uf" name="uf">
+          <option value="">Selecione</option>
+          {% for uf in ufs %}<option value="{{ uf }}" {{ 'selected' if dados.get('uf') == uf }}>{{ uf }}</option>{% endfor %}
+        </select>
+        {% if erros.get('uf') %}<p class="msg-erro">{{ erros['uf'] }}</p>{% endif %}
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Observações</legend>
+    <div class="campo">
+      <label for="observacoes" class="sr-only">Observações</label>
+      <textarea id="observacoes" name="observacoes" rows="3" placeholder="Informações adicionais (opcional)">{{ dados.get('observacoes', '') }}</textarea>
+    </div>
+  </fieldset>
+
+  <div class="acoes-form">
+    <a href="{{ url_for('clientes.detalhar', id=cliente.id) if editando else url_for('clientes.listar') }}" class="botao botao-texto">Cancelar</a>
+    <button type="submit" class="botao botao-primario">{{ 'Salvar alterações' if editando else 'Cadastrar cliente' }}</button>
+  </div>
+</form>
+{% endblock %}
